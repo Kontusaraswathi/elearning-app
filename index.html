@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>E-Learning Platform with Quizzes</title>
+
+<style>
+:root {
+  --primary: #2563eb;
+  --bg: #f9fafb;
+  --text: #111827;
+  --card: #fff;
+}
+body.dark {
+  --primary: #60a5fa;
+  --bg: #111827;
+  --text: #f9fafb;
+  --card: #1f2937;
+}
+body.cyber {
+  --primary: #00ffff;
+  --bg: #000;
+  --text: #0ff;
+  --card: #011;
+}
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: all 0.3s ease;
+}
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+.hidden { display: none; }
+
+/* 🌟 Landing */
+#landing {
+  position: relative;
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#landing video {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.45) blur(1px);
+  z-index: 0;
+}
+#landing-content {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  max-width: 700px;
+  padding: 2rem;
+  animation: fadeIn 2s ease;
+}
+#landing-content h1 {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  text-shadow: 2px 2px 5px rgba(0,0,0,0.4);
+}
+#landing-content p {
+  font-size: 1.3rem;
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+#landing-content button {
+  padding: 1rem 2.5rem;
+  font-size: 1.2rem;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--primary);
+  font-weight: bold;
+  cursor: pointer;
+}
+#audioControl {
+  position: absolute;
+  top: 20px; right: 20px;
+  z-index: 2;
+  background: rgba(255,255,255,0.9);
+  color: var(--primary);
+  border: none;
+  border-radius: 50%;
+  width: 45px; height: 45px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Auth + Dashboard */
+.container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--card);
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+#auth-section {
+  background: linear-gradient(135deg, var(--primary), #60a5fa);
+  color: #fff;
+  text-align: center;
+  padding: 3rem 2rem;
+  border-radius: 16px;
+  max-width: 450px;
+  margin-top: 4rem;
+}
+#auth-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+#auth-section input, #auth-section select {
+  padding: 0.9rem;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+}
+#auth-section button {
+  padding: 0.9rem;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--primary);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.theme-switch {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.course-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+.course {
+  background: var(--card);
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.course.locked {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.course:hover {
+  transform: scale(1.03);
+  border-color: var(--primary);
+}
+iframe {
+  width: 100%;
+  height: 200px;
+  border-radius: 10px;
+  border: none;
+  margin-top: 10px;
+}
+
+/* Quiz modal */
+#quizModal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+#quizBox {
+  background: var(--card);
+  color: var(--text);
+  padding: 2rem;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  text-align: left;
+}
+#quizBox h3 { text-align: center; }
+.quiz-option {
+  margin: 0.5rem 0;
+}
+</style>
+</head>
+<body>
+
+<header>E-Learning Platform</header>
+
+<!-- 🌟 Landing -->
+<div id="landing">
+  <video autoplay muted loop id="bgVideo">
+    <source src="https://cdn.pixabay.com/video/2021/09/08/87293-589234830_large.mp4" type="video/mp4">
+  </video>
+  <audio id="bgAudio" loop autoplay>
+    <source src="https://cdn.pixabay.com/audio/2023/05/05/audio_9275cb14b2.mp3" type="audio/mpeg">
+  </audio>
+  <button id="audioControl" onclick="toggleAudio()">🔊</button>
+  <div id="landing-content">
+    <h1>Welcome to LearningSpace</h1>
+    <p>Study in a peaceful virtual environment. Explore curated lessons, interactive quizzes, and grow at your own pace.</p>
+    <button onclick="goToAuth()">Get Started</button>
+  </div>
+</div>
+
+<!-- 🔐 Auth -->
+<div class="container hidden" id="auth-section">
+  <h2>Register / Login</h2>
+  <form id="registerForm">
+    <input type="text" id="name" placeholder="Full Name" required />
+    <input type="email" id="email" placeholder="Email Address" required />
+    <input type="password" id="password" placeholder="Create Password" required />
+    <select id="branch">
+      <option value="CSE">CSE</option>
+      <option value="ECE">ECE</option>
+      <option value="MECH">MECH</option>
+    </select>
+    <button type="submit">Register</button>
+  </form>
+  <hr />
+  <form id="loginForm">
+    <input type="email" id="loginEmail" placeholder="Email" required />
+    <input type="password" id="loginPassword" placeholder="Password" required />
+    <button type="submit">Login</button>
+  </form>
+</div>
+
+<!-- 🏫 Dashboard -->
+<div class="container hidden" id="dashboard">
+  <div class="theme-switch">
+    <button onclick="setTheme('light')">Light</button>
+    <button onclick="setTheme('dark')">Dark</button>
+    <button onclick="setTheme('cyber')">Cyber</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+  <h2>Welcome, <span id="userName"></span></h2>
+
+  <div id="courseList" class="course-list">
+    <div class="course" id="course1">
+      <h3>Python Basics</h3>
+      <iframe src="https://www.youtube.com/embed/_uQrJ0TkZlc" allowfullscreen></iframe>
+      <button onclick="startQuiz(1)">Take Quiz</button>
+    </div>
+    <div class="course locked" id="course2">
+      <h3>Data Structures</h3>
+      <iframe src="https://www.youtube.com/embed/sVxBVvlnJsM" allowfullscreen></iframe>
+      <button onclick="startQuiz(2)">Take Quiz</button>
+    </div>
+    <div class="course locked" id="course3">
+      <h3>Machine Learning Intro</h3>
+      <iframe src="https://www.youtube.com/embed/GwIo3gDZCVQ" allowfullscreen></iframe>
+      <button onclick="startQuiz(3)">Take Quiz</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🧠 Quiz Modal -->
+<div id="quizModal">
+  <div id="quizBox">
+    <h3 id="quizTitle">Quiz</h3>
+    <div id="quizContent"></div>
+    <button id="submitQuiz">Submit</button>
+  </div>
+</div>
+
+<script>
+// 🎵 Audio
+function toggleAudio() {
+  const a = document.getElementById("bgAudio");
+  const b = document.getElementById("audioControl");
+  a.muted = !a.muted;
+  b.textContent = a.muted ? "🔇" : "🔊";
+}
+function goToAuth() {
+  document.getElementById("landing").classList.add("hidden");
+  document.getElementById("auth-section").classList.remove("hidden");
+  document.getElementById("bgAudio").pause();
+  document.getElementById("bgVideo").pause();
+}
+function setTheme(t) {
+  document.body.className = t;
+  localStorage.setItem("theme", t);
+}
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme) document.body.className = savedTheme;
+// 🌐 Backend API URL
+const API_BASE = "http://127.0.0.1:5000/api"; // Flask runs locally on port 5000
+
+// ✅ REGISTER
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const branch = document.getElementById("branch").value;
+
+  try {
+    const res = await fetch(`${API_BASE}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password, branch })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      alert("✅ Registered successfully! You can now log in.");
+      document.getElementById("registerForm").reset();
+    } else {
+      alert("⚠️ " + data.error);
+    }
+  } catch (err) {
+    alert("❌ Server connection failed.");
+    console.error(err);
+  }
+});
+
+// ✅ LOGIN
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    const res = await fetch(`${API_BASE}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      // Save token and user in localStorage
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // Show user name on dashboard
+      document.getElementById("userName").innerText = data.user.name;
+
+      // Switch to dashboard
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+    } else {
+      alert("⚠️ " + data.error);
+    }
+  } catch (err) {
+    alert("❌ Server connection failed.");
+    console.error(err);
+  }
+});
+
+// ✅ LOGOUT
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("landing").classList.remove("hidden");
+
+  document.getElementById("bgAudio").play();
+  document.getElementById("bgVideo").play();
+}
+function logout() {
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("landing").classList.remove("hidden");
+  document.getElementById("bgAudio").play();
+  document.getElementById("bgVideo").play();
+}
+
+/* 🧠 QUIZ SYSTEM */
+const quizzes = {
+  1: {
+    title: "Python Basics Quiz",
+    questions: [
+      { q: "What is the correct file extension for Python files?", options: [".pyth", ".pt", ".py", ".p"], answer: 2 },
+      { q: "Which keyword is used to define a function?", options: ["func", "define", "def", "function"], answer: 2 }
+    ]
+  },
+  2: {
+    title: "Data Structures Quiz",
+    questions: [
+      { q: "Which data structure uses FIFO order?", options: ["Stack", "Queue", "Tree", "Graph"], answer: 1 },
+      { q: "Which data structure uses LIFO order?", options: ["Array", "Stack", "Queue", "LinkedList"], answer: 1 }
+    ]
+  },
+  3: {
+    title: "Machine Learning Intro Quiz",
+    questions: [
+      { q: "Machine learning is a subset of:", options: ["AI", "DBMS", "Networking", "Cybersecurity"], answer: 0 },
+      { q: "Which algorithm is used for classification?", options: ["Linear Regression", "KNN", "Clustering", "Sorting"], answer: 1 }
+    ]
+  }
+};
+
+let currentQuiz = null;
+
+function startQuiz(id) {
+  currentQuiz = id;
+  const modal = document.getElementById("quizModal");
+  const qData = quizzes[id];
+  const content = document.getElementById("quizContent");
+  document.getElementById("quizTitle").innerText = qData.title;
+  content.innerHTML = "";
+  qData.questions.forEach((item, idx) => {
+    const div = document.createElement("div");
+    div.innerHTML = `<p><b>${idx + 1}. ${item.q}</b></p>` +
+      item.options.map((opt, i) =>
+        `<label class="quiz-option"><input type="radio" name="q${idx}" value="${i}"> ${opt}</label>`
+      ).join("");
+    content.appendChild(div);
+  });
+  modal.style.display = "flex";
+}
+
+document.getElementById("submitQuiz").addEventListener("click", () => {
+  const qData = quizzes[currentQuiz];
+  let score = 0;
+  qData.questions.forEach((item, idx) => {
+    const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+    if (chosen && parseInt(chosen.value) === item.answer) score++;
+  });
+  const modal = document.getElementById("quizModal");
+  modal.style.display = "none";
+  alert(`You scored ${score}/${qData.questions.length}`);
+  if (score === qData.questions.length) {
+    unlockNextCourse();
+  } else {
+    alert("Try again to unlock the next video!");
+  }
+});
+
+function unlockNextCourse() {
+  const next = document.getElementById(`course${currentQuiz + 1}`);
+  if (next) {
+    next.classList.remove("locked");
+    alert("🎉 Next video unlocked!");
+  } else {
+    alert("✅ All courses completed!");
+  }
+}
+
+
+document.getElementById("quizModal").addEventListener("click", e => {
+  if (e.target.id === "quizModal") e.target.style.display = "none";
+});
+</script>
+
+</body>
+</html>
